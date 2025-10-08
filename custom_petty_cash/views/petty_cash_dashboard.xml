@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dashboard Action -->
+    <record id="action_petty_cash_dashboard" model="ir.actions.act_window">
+        <field name="name">Petty Cash Dashboard</field>
+        <field name="res_model">petty.cash.request</field>
+        <field name="view_mode">kanban,graph,pivot</field>
+        <field name="context">{'search_default_my_requests': 1}</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_smiling_face">
+                Create your first petty cash request to get started!
+            </p>
+            <p>
+                <a name="%(action_petty_cash_request)d" class="btn btn-primary">Create Request</a>
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item for Dashboard -->
+    <menuitem id="menu_petty_cash_dashboard"
+              name="Dashboard"
+              parent="menu_petty_cash_root"
+              action="action_petty_cash_dashboard"
+              sequence="0"/>
+
+    <!-- Kanban View for Dashboard -->
+    <record id="view_petty_cash_dashboard" model="ir.ui.view">
+        <field name="name">petty.cash.request.dashboard</field>
+        <field name="model">petty.cash.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <!-- Header with KPIs -->
+                <div class="o_kanban_dashboard">
+                    <div class="row">
+                        <!-- Total Requests -->
+                        <div class="col-md-3">
+                            <div class="o_kanban_card">
+                                <strong t-esc="env['petty.cash.request'].search_count([])"/>
+                                <span>Total Requests</span>
+                            </div>
+                        </div>
+                        <!-- Total Balance -->
+                        <div class="col-md-3">
+                            <div class="o_kanban_card">
+                                <strong t-esc="sum(env['petty.cash.request'].search([]).mapped('amount'))"/>
+                                <span>Total Balance</span>
+                            </div>
+                        </div>
+                        <!-- Due Balance -->
+                        <div class="col-md-3">
+                            <div class="o_kanban_card">
+                                <strong t-esc="sum(env['petty.cash.request'].search([]).mapped('due_balance'))"/>
+                                <span>Due Balance</span>
+                            </div>
+                        </div>
+                        <!-- Pending Approvals -->
+                        <div class="col-md-3">
+                            <div class="o_kanban_card">
+                                <strong t-esc="env['petty.cash.request'].search_count([('state', 'in', ['draft', 'submitted', 'verified'])])"/>
+                                <span>Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Kanban Records -->
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <field name="name"/>
+                                <br/>
+                                <field name="employee_id"/>
+                                <br/>
+                                Amount: <field name="amount"/>
+                                <br/>
+                                Balance: <field name="balance_remaining"/>
+                                <div class="oe_kanban_footer">
+                                    <field name="state" widget="statusbar"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_petty_cash_search" model="ir.ui.view">
+        <field name="name">petty.cash.request.search</field>
+        <field name="model">petty.cash.request</field>
+        <field name="arch" type="xml">
+            <search string="Petty Cash Requests">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="state"/>
+                <filter string="My Requests" name="my_requests" domain="[('employee_id.user_id', '=', uid)]"/>
+                <filter string="Pending" name="pending" domain="[('state', 'in', ['draft', 'submitted', 'verified'])]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_petty_cash_graph" model="ir.ui.view">
+        <field name="name">petty.cash.request.graph</field>
+        <field name="model">petty.cash.request</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="state" type="row"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_petty_cash_pivot" model="ir.ui.view">
+        <field name="name">petty.cash.request.pivot</field>
+        <field name="model">petty.cash.request</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="employee_id" type="row"/>
+                <field name="amount" type="measure"/>
+                <field name="balance_remaining" type="measure"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+</odoo>

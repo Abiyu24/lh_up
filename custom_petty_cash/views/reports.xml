@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_petty_cash_request" model="ir.actions.report">
+        <field name="name">Petty Cash Request</field>
+        <field name="model">petty.cash.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_petty_cash.report_petty_cash_request_template</field>
+        <field name="report_file">custom_petty_cash.report_petty_cash_request</field>
+    </record>
+
+    <template id="report_petty_cash_request_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page">
+                    <h2>Petty Cash Request:
+                        <span t-field="o.name"/>
+                    </h2>
+                    <p>Employee:
+                        <span t-field="o.employee_id.name"/>
+                    </p>
+                    <p>Amount:
+                        <span t-field="o.amount"/>
+                    </p>
+                    <p>Purpose:
+                        <span t-field="o.purpose"/>
+                    </p>
+                    <p>Balance:
+                        <span t-field="o.balance_remaining"/>
+                    </p>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

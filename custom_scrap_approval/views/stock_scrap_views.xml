@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend Stock Scrap Form View -->
+    <record id="view_stock_scrap_form_inherit" model="ir.ui.view">
+        <field name="name">stock.scrap.form.inherit</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock.stock_scrap_form_view"/>
+        <field name="arch" type="xml">
+            <field name="state" position="replace">
+                <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,finance_approved,ceo_approved,done"/>
+            </field>
+            <button name="action_validate" position="replace"/>
+            <header position="inside">
+                <button name="action_confirm" string="Confirm" type="object" class="oe_highlight"
+                        groups="stock.group_stock_user" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                <button name="action_finance_approved" string="Approve" type="object" class="oe_highlight"
+                        groups="custom_scrap_approval.group_scrap_finance_approver" attrs="{'invisible': [('state', '!=', 'confirmed')]}"/>
+                <button name="action_ceo_approved" string="Approve" type="object" class="oe_highlight"
+                        groups="custom_scrap_approval.group_scrap_ceo_approver" attrs="{'invisible': [('state', '!=', 'finance_approved')]}"/>
+                <button name="action_validate" string="Validate" type="object" class="oe_highlight"
+                        groups="stock.group_stock_user" attrs="{'invisible': [('state', '!=', 'ceo_approved')]}"/>
+                <button name="action_reject" string="Reject" type="object" class="oe_highlight"
+                        groups="custom_scrap_approval.group_scrap_approver" attrs="{'invisible': [('state', 'not in', ['confirmed', 'finance_approved','ceo_approved'])]}"/>
+                <button name="action_reset_draft" string="Reset to Draft" type="object"
+                        groups="stock.group_stock_user" attrs="{'invisible': [('state', '!=', 'rejected')]}"/>
+            </header>
+            <field name="scrap_qty" position="after">
+                <field name="reject_reason" readonly="1"
+                       attrs="{'invisible': [('reject_reason', '=', False)]}"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Wizard Form View for Rejection Reason -->
+    <record id="view_scrap_reject_wizard_form" model="ir.ui.view">
+        <field name="name">scrap.reject.wizard.form</field>
+        <field name="model">scrap.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject Scrap Order">
+                <group>
+                    <field name="reject_reason" placeholder="Enter the reason for rejection"/>
+                </group>
+                <footer>
+                    <button name="action_submit_reject" string="Submit" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="oe_link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

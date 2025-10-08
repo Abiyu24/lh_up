@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+
+
+    <!-- Form View with Buttons -->
+    <record id="view_petty_cash_request_form" model="ir.ui.view">
+        <field name="name">petty.cash.request.form</field>
+        <field name="model">petty.cash.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit"
+                            type="object" states="draft"
+                            groups="custom_petty_cash.group_petty_cash_request_user"/>
+                    <button name="action_approve_supervisor" string="Approve (Supervisor)"
+                            type="object" states="submitted"
+                            groups="custom_petty_cash.group_petty_cash_request_supervisor"/>
+                    <button name="action_verify_finance" string="Verify (Finance)"
+                            type="object" states="verified"
+                            groups="custom_petty_cash.group_petty_cash_request_finance_manager"/>
+                    <button name="action_approve_ceo" string="Approve (CEO)"
+                            type="object" states="approved"
+                            groups="custom_petty_cash.group_petty_cash_request_ceo"/>
+                    <button name="action_cancel" string="Cancel"
+                            type="object" states="draft,submitted,verified"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="employee_id"/>
+                            <field name="supervisor_id"/>
+                            <field name="amount"/>
+                        </group>
+                        <group>
+                            <field name="purpose"/>
+                            <field name="state" invisible="1"/>
+                            <field name="balance_remaining"/>
+                            <field name="due_balance"/>
+                            <field name="journal_entry_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_petty_cash_request_tree" model="ir.ui.view">
+        <field name="name">petty.cash.request.tree</field>
+        <field name="model">petty.cash.request</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="amount"/>
+                <field name="state"/>
+                <field name="balance_remaining"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action and Menu -->
+    <record id="action_petty_cash_request" model="ir.actions.act_window">
+        <field name="name">Petty Cash Requests</field>
+        <field name="res_model">petty.cash.request</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_petty_cash_root" name="Petty Cash" sequence="10" parent="custom_purchase_order.menu_payment_request_finance"/>
+    <menuitem id="menu_petty_cash_requests" name="Requests" parent="menu_petty_cash_root"
+              action="action_petty_cash_request" sequence="1"/>
+</odoo>
